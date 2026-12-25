@@ -1,0 +1,21 @@
+@startuml
+' Подтверждение распознавания администратором
+!include _style.puml
+autonumber
+actor "Администратор" as Admin
+participant "Браузер" as Browser
+participant "Сервер\nприложения" as App
+database "База\nданных" as DB
+
+Admin -> Browser : открыть\n«Распознавание»
+Browser -> App : GET /recognition/
+App -> DB : очередь и похожие\nпродукты
+App --> Browser : страница очереди
+Admin -> Browser : выбрать продукт,\n«Подтвердить»
+Browser -> App : POST /recognition/\n{id}/confirm
+App -> DB : правило распознавания
+App -> DB : продукт для всех\nтаких установок
+App -> App : проверить установки\nпо таблице 10
+App -> DB : новые события
+App --> Browser : очередь и итог:\nраспознано N, событий M
+@enduml

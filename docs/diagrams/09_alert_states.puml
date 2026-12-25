@@ -1,0 +1,33 @@
+@startuml
+' Жизненный цикл события
+' Открытые состояния собраны в составное состояние: переход «несоответствия нет» общий для всех них.
+!include _style.puml
+skinparam linetype polyline
+hide empty description
+skinparam nodesep 130
+skinparam ranksep 60
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  StartColor #000000
+  EndColor #000000
+}
+
+state "Открыто" as Open {
+  state "Новое" as New
+  state "В работе" as Work
+  state "Ожидает проверки" as Await
+  state "Исключение" as Exc
+  [*] --> New
+  New --> Work : взято в работу
+  Work --> Await : отмечено\n«выполнено»
+  Await --> Work : несоответствие\nосталось
+  Work --> Exc : исключение\nсогласовано
+  Exc --> Work : срок\nистёк
+}
+state "Закрыто" as Closed
+
+[*] --> Open : правило сработало
+Open --> Closed : повторная проверка\nпричина устранена
+Closed --> [*]
+@enduml

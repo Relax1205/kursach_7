@@ -1,0 +1,204 @@
+// Физическая модель данных веб-сервиса учёта лицензий ПО: источник диаграммы и SQL-скрипта
+// (docs/build_diagrams.py). Внутренние ключи: целые числа с автоувеличением: сущности не передаются
+// в другие системы, а короткий номер удобно называть при поддержке.
+
+Project license_accounting {
+  database_type: 'PostgreSQL'
+}
+
+Table account {
+  id integer [pk, increment]
+  login varchar(64) [not null, unique]
+  full_name varchar(150) [not null]
+  email varchar(254) [not null]
+  role varchar(8) [not null, note: 'admin, head, buyer']
+  is_active boolean [not null, default: true]
+  checks {
+    `role IN ('admin', 'head', 'buyer')` [name: 'ck_account_role']
+  }
+}
+
+Table computer {
+  id integer [pk, increment]
+  inventory_number varchar(32) [not null, unique, note: 'инвентарный номер, присвоенный организацией']
+  hostname varchar(63) [not null]
+  location varchar(100) [note: 'кабинет или подразделение']
+  responsible_id integer [not null, note: 'администратор, которому приходят оповещения о событиях']
+  os_name varchar(100)
+  agent_key_hash char(64) [not null, unique, note: 'SHA-256 ключа агента; сам ключ не хранится']
+  agent_version varchar(16)
+  report_hash char(64) [note: 'SHA-256 содержимого последнего отчёта']
+  last_report_at timestamptz
+  is_active boolean [not null, default: true]
+  registered_at timestamptz [not null]
+}
+
+Table vendor {
+  id integer [pk, increment]
+  name varchar(150) [not null, unique]
+}
+
+Table product {
+  id integer [pk, increment]
+  vendor_id integer [not null]
+  name varchar(200) [not null]
+  license_model varchar(8) [not null, note: 'free: свободное, device: нужна лицензия на компьютер']
+  registry_number varchar(16) [note: 'номер записи в реестре российского ПО']
+  indexes {
+    (vendor_id, name) [unique]
+  }
+  checks {
+    `license_model IN ('free', 'device')` [name: 'ck_product_model']
+  }
+}
+
+Table product_policy {
+  id integer [pk, increment]
+  product_id integer [not null]
+  valid_from date [not null]
+  status varchar(10) [not null, note: 'allowed, forbidden, review']
+  min_version varchar(32) [note: 'минимальная допустимая версия; NULL: версия не контролируется']
+  min_version_key "integer[]" [note: 'та же версия массивом чисел для сравнения']
+  indexes {
+    (product_id, valid_from) [unique]
+  }
+  checks {
+    `status IN ('allowed', 'forbidden', 'review')` [name: 'ck_product_status']
+  }
+}
+
+Table recognition_rule {
+  id integer [pk, increment]
+  product_id integer [not null]
+  name_pattern varchar(200) [not null, note: 'нормализованное название программы']
+  publisher_pattern varchar(200) [not null, default: '', note: 'нормализованный издатель; пустая строка: любой']
+  created_by_id integer [note: 'администратор, подтвердивший распознавание; NULL: правило из начального реестра']
+  created_at timestamptz [not null]
+  indexes {
+    (name_pattern, publisher_pattern) [unique]
+  }
+}
+
+Table installation {
+  id integer [pk, increment]
+  computer_id integer [not null]
+  product_id integer [note: 'NULL: запись в очереди распознавания']
+  raw_name varchar(255) [not null, note: 'название из отчёта агента']
+  raw_publisher varchar(255) [not null, default: '']
+  version varchar(64) [not null, default: '']
+  version_key "integer[]" [not null]
+  recognition varchar(8) [not null, note: 'auto, manual, pending']
+  first_seen_at timestamptz [not null]
+  last_seen_at timestamptz [not null]
+  removed_at timestamptz [note: 'NULL: программа есть в последнем отчёте']
+  indexes {
+    (computer_id, removed_at)
+    (product_id, removed_at)
+  }
+  checks {
+    `recognition IN ('auto', 'manual', 'pending')` [name: 'ck_installation_recognition']
+  }
+}
+
+Table contract {
+  id integer [pk, increment]
+  number varchar(50) [not null]
+  signed_on date [not null]
+  supplier varchar(200) [not null]
+  scan bytea [note: 'скан договора хранится в базе, а не путём к файлу']
+  scan_hash char(64) [note: 'SHA-256 скана']
+  created_by_id integer [not null]
+  created_at timestamptz [not null]
+}
+
+Table license {
+  id integer [pk, increment]
+  product_id integer [not null]
+  contract_id integer [not null]
+  kind varchar(10) [not null, note: 'device: на компьютер, corporate: на организацию']
+  seats integer [note: 'число мест; NULL у corporate']
+  valid_from date [not null]
+  valid_until date [note: 'NULL: бессрочная']
+  checks {
+    `(kind = 'device' AND seats IS NOT NULL AND seats > 0) OR (kind = 'corporate' AND seats IS NULL)` [name: 'ck_license_seats']
+  }
+}
+
+Table seat_assignment {
+  id integer [pk, increment]
+  license_id integer [not null]
+  computer_id integer [not null]
+  assigned_at timestamptz [not null]
+  released_at timestamptz [note: 'NULL: место занято']
+  assigned_by_id integer [note: 'NULL: место закрепил сервис']
+  indexes {
+    (license_id, released_at)
+  }
+}
+
+Table request {
+  id integer [pk, increment]
+  kind varchar(10) [not null, note: 'purchase: закупка, exception: исключение']
+  product_id integer [not null]
+  seats integer [note: 'сколько мест купить']
+  exception_until date [note: 'до какой даты действует исключение']
+  reason text [not null]
+  status varchar(10) [not null, note: 'pending, approved, rejected']
+  requested_by_id integer [not null]
+  decided_by_id integer [note: 'руководитель ИТ-службы']
+  decided_at timestamptz
+  license_id integer [note: 'лицензия, купленная по заявке']
+}
+
+Table event {
+  id integer [pk, increment]
+  kind varchar(10) [not null, note: 'outdated, unlicensed, forbidden, expiring, silent']
+  computer_id integer [note: 'NULL у события о сроке лицензии']
+  product_id integer
+  license_id integer [note: 'заполняется у события о сроке лицензии']
+  request_id integer [note: 'заявка, созданная по событию']
+  status varchar(16) [not null, note: 'new, in_work, awaiting_check, exception, closed']
+  detail varchar(255) [not null]
+  assignee_id integer
+  opened_at timestamptz [not null]
+  closed_at timestamptz
+  indexes {
+    (status, kind)
+    (computer_id, status)
+  }
+}
+
+Table event_history {
+  id integer [pk, increment]
+  event_id integer [not null]
+  account_id integer [note: 'NULL: переход выполнил сервис']
+  at timestamptz [not null]
+  from_status varchar(16)
+  to_status varchar(16) [not null]
+  comment text
+}
+
+Ref: computer.responsible_id > account.id
+Ref: product_policy.product_id > product.id
+Ref: product.vendor_id > vendor.id
+Ref: recognition_rule.product_id > product.id [delete: cascade]
+Ref: recognition_rule.created_by_id > account.id
+Ref: installation.computer_id > computer.id [delete: cascade]
+Ref: installation.product_id > product.id
+Ref: contract.created_by_id > account.id
+Ref: license.product_id > product.id
+Ref: license.contract_id > contract.id
+Ref: seat_assignment.license_id > license.id [delete: cascade]
+Ref: seat_assignment.computer_id > computer.id [delete: cascade]
+Ref: seat_assignment.assigned_by_id > account.id
+Ref: request.product_id > product.id
+Ref: request.requested_by_id > account.id
+Ref: request.decided_by_id > account.id
+Ref: request.license_id > license.id
+Ref: event.computer_id > computer.id
+Ref: event.product_id > product.id
+Ref: event.license_id > license.id
+Ref: event.request_id > request.id
+Ref: event.assignee_id > account.id
+Ref: event_history.event_id > event.id [delete: cascade]
+Ref: event_history.account_id > account.id

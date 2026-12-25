@@ -1,0 +1,1 @@
+{"name":"kursach-docs","private":true,"type":"module","dependencies":{"@dbml/core":"^13.1.0","@softwaretechnik/dbml-renderer":"^1.0.31","bpmn-js":"^18.33.1","puppeteer-core":"^24.43.1"}}

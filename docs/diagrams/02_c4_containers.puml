@@ -1,0 +1,55 @@
+@startuml
+' Диаграмма контейнеров C4: исполняемые части сервиса и их связи.
+' Письма отправляет планировщик: сервер приложения только записывает события в базу.
+!include <C4/C4_Container>
+!include _style.puml
+skinparam linetype polyline
+skinparam nodesep 125
+skinparam packageTitleAlignment left
+skinparam ranksep 95
+LAYOUT_TOP_DOWN()
+HIDE_STEREOTYPE()
+SHOW_PERSON_OUTLINE()
+<style>
+rectangle {
+  HorizontalAlignment left
+}
+</style>
+UpdateElementStyle("person", $bgColor="#EDEDED", $fontColor="#000000", $borderColor="#000000")
+UpdateElementStyle("container", $bgColor="#FFFFFF", $fontColor="#000000", $borderColor="#000000")
+UpdateElementStyle("system", $bgColor="#FFFFFF", $fontColor="#000000", $borderColor="#000000")
+UpdateElementStyle("external_system", $bgColor="#EDEDED", $fontColor="#000000", $borderColor="#000000")
+UpdateBoundaryStyle($bgColor="#FFFFFF", $fontColor="#000000", $borderColor="#555555")
+UpdateRelStyle($textColor="#000000", $lineColor="#000000")
+
+Person(staff, "Пользователи сервиса", "администратор, руководитель ИТ-службы, специалист по закупкам")
+Person(worker, "Сотрудник", "Пользуется установленным ПО")
+System_Boundary(pc, "ПК сотрудника") {
+  System_Ext(os, "Операционная система", "Windows или Linux")
+  Container(agent, "Агент", "PowerShell, Bash", "Список программ раз в сутки")
+}
+System_Boundary(sys, "Веб-сервис") {
+  Container(web, "Обратный прокси", "Nginx", "HTTPS, статические файлы")
+  Container(app, "Сервер приложения", "Django", "Страницы, API, проверка правил")
+  ContainerDb(db, "База данных", "PostgreSQL 16", "Учёт ПО и события")
+  Container(sched, "Планировщик", "Django, cron", "Сроки, связь с агентами, письма")
+}
+System_Ext(mail, "Почтовый сервер", "SMTP")
+
+Lay_R(staff, worker)
+Rel_D(worker, os, "Работа с ПО")
+Rel_D(os, agent, "Список программ")
+Lay_D(staff, web)
+Lay_R(web, agent)
+Lay_D(web, app)
+Lay_D(app, db)
+Lay_R(db, sched)
+Lay_D(sched, mail)
+
+BiRel_D(staff, web, "Работает", "HTTPS")
+Rel_L(agent, web, "Отчёт", "HTTPS, JSON")
+BiRel_D(web, app, "Запрос / ответ", "HTTP")
+BiRel_D(app, db, "Данные", "SQL")
+BiRel_L(sched, db, "Данные", "SQL")
+Rel_D(sched, mail, "Письма о событиях", "SMTP")
+@enduml

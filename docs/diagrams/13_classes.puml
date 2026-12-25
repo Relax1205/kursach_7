@@ -1,0 +1,231 @@
+@startuml
+' Единая диаграмма классов веб-сервиса учёта лицензий
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam classFontSize 17
+skinparam classAttributeFontSize 16
+skinparam ArrowFontSize 15
+skinparam packageFontSize 19
+skinparam nodesep 36
+skinparam linetype polyline
+skinparam ranksep 31
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam packageTitleAlignment left
+skinparam packageBorderColor #75889D
+skinparam classBorderColor #415970
+skinparam classBackgroundColor #FFFFFF
+skinparam classHeaderBackgroundColor #E8F0F7
+skinparam ArrowColor #30465A
+package "Представления" {
+  class RecognitionView {
+    +get(request)
+    +confirm(request, id)
+  }
+  class AgentReportView {
+    +post(request)
+  }
+  class ProductView {
+    +update(request, id)
+  }
+  class EventView {
+    +get(request)
+    +change_status(request)
+  }
+}
+package "Службы" {
+  class Recognizer {
+    +SIMILARITY_MIN = 0.5
+    +recognize(item)
+    +confirm(item, product)
+  }
+  class ReportService {
+    +accept(key, payload)
+    -diff(computer, items)
+  }
+  class ComplianceChecker {
+    -rules: list[EventRule]
+    +check_computer(pc)
+    +check_product(product)
+    +check_licenses(today)
+    +check_silence(today)
+  }
+  class Scheduler {
+    +run_daily(today)
+    +send_new_events()
+  }
+  class EventService {
+    +sync(found, today)
+    +change_status(event, status)
+  }
+  class SeatAllocator {
+    +allocate(product, today)
+  }
+  class Notifier {
+    +notify(events)
+    +daily_digest(today)
+  }
+}
+package "Правила" {
+  abstract class EventRule {
+      +{abstract} discrepancies(ctx)
+  }
+  class OutdatedRule {
+    +KIND = "outdated"
+    +discrepancies(ctx)
+  }
+  class UnlicensedRule {
+    +KIND = "unlicensed"
+    +discrepancies(ctx)
+  }
+  class ForbiddenRule {
+    +KIND = "forbidden"
+    +discrepancies(ctx)
+  }
+  class ExpiringRule {
+    +KIND = "expiring"
+    +discrepancies(ctx)
+  }
+  class SilentRule {
+    +KIND = "silent"
+    +discrepancies(ctx)
+  }
+}
+package "Предметная область" {
+class Vendor {
+  -name: str
+}
+class Product {
+  -name: str
+  -license_model: str
+  +requires_license(): bool
+}
+class ProductPolicy {
+  -valid_from: date
+  -status: str
+  -min_version: str [0..1]
+  +is_outdated(version): bool
+}
+class RecognitionRule {
+  -name_pattern: str
+  -publisher_pattern: str
+  +matches(name, publisher): bool
+}
+class Contract {
+  -number: str
+  -signed_on: date
+  -supplier: str
+}
+class License {
+  -kind: str
+  -seats: int [0..1]
+  -valid_from: date
+  -valid_until: date [0..1]
+  +is_valid(on): bool
+  +free_seats(): int
+}
+class Installation {
+  -raw_name: str
+  -version: str
+  -removed_at: datetime [0..1]
+  +mark_removed(at)
+}
+class Computer {
+  -inventory_number: str
+  -last_report_at: datetime [0..1]
+  +is_silent(today): bool
+}
+class SeatAssignment {
+  -assigned_at: datetime
+  -released_at: datetime [0..1]
+  +release(at)
+}
+class Request {
+  -kind: str
+  -status: str
+  +approve(by)
+  +reject(by)
+}
+class Event {
+  -kind: str
+  -status: str
+  -detail: str
+  +move_to(status, by)
+}
+class EventHistory {
+  -at: datetime
+  -from_status: str [0..1]
+  -to_status: str
+}
+class Account {
+  -login: str
+  -role: str
+  +has_role(role): bool
+}
+
+}
+hide Vendor methods
+hide Contract methods
+hide EventHistory methods
+
+Vendor "1" <-right- "*" Product
+ProductPolicy "*" -up-* "1" Product
+Product "1" *-up- "*" RecognitionRule
+Product "1" <-- "*" License
+
+Product "0..1" <-- "*" Installation
+Contract "1" o-- "1..*" License
+SeatAssignment -[hidden]right- Event
+License "1" *-- "*" SeatAssignment
+Installation "*" -down-* "1" Computer
+SeatAssignment "*" -right-> "1" Computer
+
+Request "request 0..1" <-- "*" Event
+Event "1" *-- "*" EventHistory
+Event "*" -down-> "assignee 0..1" Account
+Event "*" --> "license 0..1" License
+Event "*" --> "product 0..1" Product
+Event "*" --> "computer 0..1" Computer
+Request "*" --> "product 1" Product
+Request "*" --> "license 0..1" License
+Request "*" --> "requested_by 1" Account
+Request "*" --> "decided_by 0..1" Account
+EventHistory "*" --> "by 0..1" Account
+Computer "*" --> "responsible 1" Account
+hide RecognitionView attributes
+hide AgentReportView attributes
+hide ProductView attributes
+hide EventView attributes
+hide ReportService attributes
+hide EventService attributes
+hide SeatAllocator attributes
+hide Notifier attributes
+hide Scheduler attributes
+hide EventRule attributes
+
+RecognitionView -[hidden]right- AgentReportView
+AgentReportView -[hidden]right- ProductView
+ProductView -[hidden]right- EventView
+RecognitionView ..> Recognizer
+AgentReportView ..> ReportService
+ProductView ..> ComplianceChecker
+EventView ..> EventService
+Recognizer <-right- ReportService
+ReportService -right-> ComplianceChecker
+ComplianceChecker --> SeatAllocator
+ComplianceChecker --> EventService
+EventService --> Notifier
+Scheduler --> ComplianceChecker
+Scheduler --> Notifier
+Notifier -[hidden]down- EventRule
+SeatAllocator -[hidden]down- EventRule
+ComplianceChecker o-down- EventRule
+EventRule <|-- OutdatedRule
+EventRule <|-- UnlicensedRule
+EventRule <|-- ForbiddenRule
+EventRule <|-- ExpiringRule
+EventRule <|-- SilentRule
+Recognizer .right.> RecognitionRule
+SeatAllocator ..> License
+EventService ..> Event
+@enduml

@@ -1,0 +1,101 @@
+' Общее оформление схем: чёрно-белое, как в отчёте по ГОСТ 7.32; печатается без потери смысла.
+' Размер шрифта подобран так, чтобы после масштабирования под ширину страницы текст был не мельче 9–10 pt.
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam defaultFontColor #000000
+skinparam shadowing false
+skinparam roundCorner 6
+skinparam ArrowColor #000000
+skinparam ArrowFontSize 12
+skinparam ArrowThickness 1
+skinparam backgroundColor #FFFFFF
+skinparam dpi 110
+skinparam noteBackgroundColor #F2F2F2
+skinparam noteBorderColor #555555
+skinparam noteFontSize 12
+
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #000000
+  DiamondFontSize 13
+  StartColor #000000
+  EndColor #000000
+  BarColor #000000
+}
+skinparam swimlane {
+  BorderColor #555555
+  TitleFontStyle bold
+  TitleFontSize 14
+}
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam actor {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  HeaderBackgroundColor #EDEDED
+  AttributeFontSize 13
+  StereotypeFontSize 12
+}
+skinparam package {
+  BorderColor #555555
+  FontStyle bold
+}
+skinparam sequence {
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantBorderColor #000000
+  ActorBorderColor #000000
+  ActorBackgroundColor #FFFFFF
+  LifeLineBorderColor #777777
+  LifeLineBackgroundColor #EDEDED
+  GroupBorderColor #555555
+  GroupBackgroundColor #EDEDED
+  GroupHeaderFontStyle bold
+  DividerBackgroundColor #EDEDED
+  DividerBorderColor #555555
+  DatabaseBorderColor #000000
+  DatabaseBackgroundColor #FFFFFF
+}
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam storage {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+
+<style>
+activityDiagram {
+  activity {
+    Padding 6
+    Margin 6
+  }
+  diamond {
+    Padding 4
+    Margin 4
+  }
+  arrow {
+    FontSize 12
+  }
+}
+</style>

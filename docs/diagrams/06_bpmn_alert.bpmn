@@ -1,0 +1,501 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="Definitions_Software" targetNamespace="urn:license-accounting:review">
+  <bpmn:collaboration id="Collab">
+    <bpmn:participant id="Service" name="Веб-сервис" processRef="P_Service"/>
+    <bpmn:participant id="Staff" name="Сотрудники организации" processRef="P_Staff"/>
+    <bpmn:messageFlow id="F_Notify_Notice" sourceRef="Notify" targetRef="Notice" name="Оповещение"/>
+    <bpmn:messageFlow id="F_Send_Wait" sourceRef="Send" targetRef="Wait" name="Ответ сотрудника"/>
+  </bpmn:collaboration>
+  <bpmn:process id="P_Service" isExecutable="false">
+    <bpmn:startEvent id="Detected" name="Сработало&#10;правило">
+      <bpmn:outgoing>F_Detected_Register</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Register" name="Открыть событие">
+      <bpmn:incoming>F_Detected_Register</bpmn:incoming>
+      <bpmn:outgoing>F_Register_Notify</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sendTask id="Notify" name="Отправить сообщение">
+      <bpmn:incoming>F_Resume_Notify</bpmn:incoming>
+      <bpmn:incoming>F_Register_Notify</bpmn:incoming>
+      <bpmn:outgoing>F_Notify_Wait</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="Wait" name="Получить ответ">
+      <bpmn:incoming>F_Notify_Wait</bpmn:incoming>
+      <bpmn:outgoing>F_Wait_Local</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="Local" name="Изменено ПО?">
+      <bpmn:incoming>F_Wait_Local</bpmn:incoming>
+      <bpmn:outgoing>F_Local_Fresh</bpmn:outgoing>
+      <bpmn:outgoing>F_Local_Verify</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:receiveTask id="Fresh" name="Ждать новый отчёт этого ПК">
+      <bpmn:incoming>F_Local_Fresh</bpmn:incoming>
+      <bpmn:outgoing>F_Fresh_Verify</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:task id="Verify" name="Проверить отчёт, лицензию или решение">
+      <bpmn:incoming>F_Local_Verify</bpmn:incoming>
+      <bpmn:incoming>F_Fresh_Verify</bpmn:incoming>
+      <bpmn:incoming>F_Until_Verify</bpmn:incoming>
+      <bpmn:outgoing>F_Verify_Check</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Check" name="Итог проверки?">
+      <bpmn:incoming>F_Verify_Check</bpmn:incoming>
+      <bpmn:outgoing>F_Check_Close</bpmn:outgoing>
+      <bpmn:outgoing>F_Check_Resume</bpmn:outgoing>
+      <bpmn:outgoing>F_Check_Exclude</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Close" name="Закрыть событие">
+      <bpmn:incoming>F_Check_Close</bpmn:incoming>
+      <bpmn:outgoing>F_Close_Done</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Done">
+      <bpmn:incoming>F_Close_Done</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Resume" name="Вернуть событие в работу">
+      <bpmn:incoming>F_Check_Resume</bpmn:incoming>
+      <bpmn:outgoing>F_Resume_Notify</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Exclude" name="Зафиксировать исключение">
+      <bpmn:incoming>F_Check_Exclude</bpmn:incoming>
+      <bpmn:outgoing>F_Exclude_Until</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Until" name="Срок истёк">
+      <bpmn:incoming>F_Exclude_Until</bpmn:incoming>
+      <bpmn:outgoing>F_Until_Verify</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Def_Until"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="F_Detected_Register" sourceRef="Detected" targetRef="Register"/>
+    <bpmn:sequenceFlow id="F_Register_Notify" sourceRef="Register" targetRef="Notify"/>
+    <bpmn:sequenceFlow id="F_Notify_Wait" sourceRef="Notify" targetRef="Wait"/>
+    <bpmn:sequenceFlow id="F_Verify_Check" sourceRef="Verify" targetRef="Check"/>
+    <bpmn:sequenceFlow id="F_Close_Done" sourceRef="Close" targetRef="Done"/>
+    <bpmn:sequenceFlow id="F_Check_Close" sourceRef="Check" targetRef="Close" name="Устранено"/>
+    <bpmn:sequenceFlow id="F_Check_Resume" sourceRef="Check" targetRef="Resume" name="Сохранилось"/>
+    <bpmn:sequenceFlow id="F_Resume_Notify" sourceRef="Resume" targetRef="Notify"/>
+    <bpmn:sequenceFlow id="F_Check_Exclude" sourceRef="Check" targetRef="Exclude" name="Исключение"/>
+    <bpmn:sequenceFlow id="F_Exclude_Until" sourceRef="Exclude" targetRef="Until"/>
+    <bpmn:sequenceFlow id="F_Until_Verify" sourceRef="Until" targetRef="Verify"/>
+    <bpmn:sequenceFlow id="F_Wait_Local" sourceRef="Wait" targetRef="Local"/>
+    <bpmn:sequenceFlow id="F_Local_Fresh" sourceRef="Local" targetRef="Fresh" name="Да"/>
+    <bpmn:sequenceFlow id="F_Fresh_Verify" sourceRef="Fresh" targetRef="Verify"/>
+    <bpmn:sequenceFlow id="F_Local_Verify" sourceRef="Local" targetRef="Verify" name="Нет"/>
+  </bpmn:process>
+  <bpmn:process id="P_Staff" isExecutable="false">
+    <bpmn:laneSet id="Lanes">
+      <bpmn:lane id="Admin" name="Системный администратор">
+        <bpmn:flowNodeRef>Notice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Analyze</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Need</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fix</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Mark</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Apply</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Send</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndStaff</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Head" name="Руководитель ИТ">
+        <bpmn:flowNodeRef>Decide</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Decision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SetDate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Joined</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Buyer" name="Специалист закупок">
+        <bpmn:flowNodeRef>Buy</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Enter</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Notice" name="Получено&#10;сообщение">
+      <bpmn:outgoing>F_Notice_Analyze</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Def_Notice"/>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Analyze" name="Проанализировать несоответствие">
+      <bpmn:incoming>F_Decision_Analyze</bpmn:incoming>
+      <bpmn:incoming>F_Notice_Analyze</bpmn:incoming>
+      <bpmn:outgoing>F_Analyze_Need</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Need" name="Нужна лицензия или исключение?">
+      <bpmn:incoming>F_Analyze_Need</bpmn:incoming>
+      <bpmn:outgoing>F_Need_Fix</bpmn:outgoing>
+      <bpmn:outgoing>F_Need_Apply</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Fix" name="Обновить или удалить ПО">
+      <bpmn:incoming>F_Need_Fix</bpmn:incoming>
+      <bpmn:outgoing>F_Fix_Mark</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Mark" name="Отметить «выполнено» в сервисе">
+      <bpmn:incoming>F_Fix_Mark</bpmn:incoming>
+      <bpmn:outgoing>F_Mark_Merge</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Apply" name="Подать заявку">
+      <bpmn:incoming>F_Need_Apply</bpmn:incoming>
+      <bpmn:outgoing>F_Apply_Decide</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Decide" name="Рассмотреть заявку">
+      <bpmn:incoming>F_Apply_Decide</bpmn:incoming>
+      <bpmn:outgoing>F_Decide_Decision</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Decision" name="Что согласовано?">
+      <bpmn:incoming>F_Decide_Decision</bpmn:incoming>
+      <bpmn:outgoing>F_Decision_Analyze</bpmn:outgoing>
+      <bpmn:outgoing>F_Decision_SetDate</bpmn:outgoing>
+      <bpmn:outgoing>F_Decision_Buy</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="SetDate" name="Задать срок исключения">
+      <bpmn:incoming>F_Decision_SetDate</bpmn:incoming>
+      <bpmn:outgoing>F_SetDate_Joined</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Buy" name="Купить лицензию">
+      <bpmn:incoming>F_Decision_Buy</bpmn:incoming>
+      <bpmn:outgoing>F_Buy_Enter</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Enter" name="Внести лицензию">
+      <bpmn:incoming>F_Buy_Enter</bpmn:incoming>
+      <bpmn:outgoing>F_Enter_Joined</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Joined">
+      <bpmn:incoming>F_Enter_Joined</bpmn:incoming>
+      <bpmn:incoming>F_SetDate_Joined</bpmn:incoming>
+      <bpmn:outgoing>F_Joined_Merge</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Merge">
+      <bpmn:incoming>F_Joined_Merge</bpmn:incoming>
+      <bpmn:incoming>F_Mark_Merge</bpmn:incoming>
+      <bpmn:outgoing>F_Merge_Send</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Send" name="Передать ответ">
+      <bpmn:incoming>F_Merge_Send</bpmn:incoming>
+      <bpmn:outgoing>F_Send_EndStaff</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="EndStaff">
+      <bpmn:incoming>F_Send_EndStaff</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F_Notice_Analyze" sourceRef="Notice" targetRef="Analyze"/>
+    <bpmn:sequenceFlow id="F_Analyze_Need" sourceRef="Analyze" targetRef="Need"/>
+    <bpmn:sequenceFlow id="F_Fix_Mark" sourceRef="Fix" targetRef="Mark"/>
+    <bpmn:sequenceFlow id="F_Mark_Merge" sourceRef="Mark" targetRef="Merge"/>
+    <bpmn:sequenceFlow id="F_Merge_Send" sourceRef="Merge" targetRef="Send"/>
+    <bpmn:sequenceFlow id="F_Send_EndStaff" sourceRef="Send" targetRef="EndStaff"/>
+    <bpmn:sequenceFlow id="F_Decide_Decision" sourceRef="Decide" targetRef="Decision"/>
+    <bpmn:sequenceFlow id="F_Buy_Enter" sourceRef="Buy" targetRef="Enter"/>
+    <bpmn:sequenceFlow id="F_Need_Fix" sourceRef="Need" targetRef="Fix" name="Нет"/>
+    <bpmn:sequenceFlow id="F_Need_Apply" sourceRef="Need" targetRef="Apply" name="Да"/>
+    <bpmn:sequenceFlow id="F_Apply_Decide" sourceRef="Apply" targetRef="Decide"/>
+    <bpmn:sequenceFlow id="F_Decision_Analyze" sourceRef="Decision" targetRef="Analyze" name="Отказ"/>
+    <bpmn:sequenceFlow id="F_Decision_SetDate" sourceRef="Decision" targetRef="SetDate" name="Исключение"/>
+    <bpmn:sequenceFlow id="F_Decision_Buy" sourceRef="Decision" targetRef="Buy" name="Закупка"/>
+    <bpmn:sequenceFlow id="F_SetDate_Joined" sourceRef="SetDate" targetRef="Joined"/>
+    <bpmn:sequenceFlow id="F_Joined_Merge" sourceRef="Joined" targetRef="Merge"/>
+    <bpmn:sequenceFlow id="F_Enter_Joined" sourceRef="Enter" targetRef="Joined"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Collab">
+      <bpmndi:BPMNShape id="Service_di" bpmnElement="Service" isHorizontal="true" bioc:stroke="#93a1ba" bioc:fill="#ffffff">
+        <dc:Bounds x="40" y="40" width="1540" height="300"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Staff_di" bpmnElement="Staff" isHorizontal="true" bioc:stroke="#93a1ba" bioc:fill="#ffffff">
+        <dc:Bounds x="40" y="395" width="1540" height="545"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Admin_di" bpmnElement="Admin" isHorizontal="true" bioc:stroke="#93a1ba" bioc:fill="#ffffff">
+        <dc:Bounds x="70" y="395" width="1510" height="215"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Head_di" bpmnElement="Head" isHorizontal="true" bioc:stroke="#93a1ba" bioc:fill="#ffffff">
+        <dc:Bounds x="70" y="610" width="1510" height="175"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_di" bpmnElement="Buyer" isHorizontal="true" bioc:stroke="#93a1ba" bioc:fill="#ffffff">
+        <dc:Bounds x="70" y="785" width="1510" height="155"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Detected_di" bpmnElement="Detected" bioc:stroke="#0ca650" bioc:fill="#e5f6ea">
+        <dc:Bounds x="102" y="185" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="76" y="234" width="100" height="50"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Register_di" bpmnElement="Register" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="182" y="163" width="116" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Notify_di" bpmnElement="Notify" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="346" y="163" width="126" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wait_di" bpmnElement="Wait" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="502" y="163" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Local_di" bpmnElement="Local" isMarkerVisible="true" bioc:stroke="#bf891d" bioc:fill="#fef8e6">
+        <dc:Bounds x="665" y="178" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="633" y="145" width="122" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fresh_di" bpmnElement="Fresh" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="769" y="163" width="126" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Verify_di" bpmnElement="Verify" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="927" y="158" width="146" height="90"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_di" bpmnElement="Check" isMarkerVisible="true" bioc:stroke="#bf891d" bioc:fill="#fef8e6">
+        <dc:Bounds x="1125" y="178" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1155" y="171" width="136" height="35"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Close_di" bpmnElement="Close" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="1310" y="163" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Done_di" bpmnElement="Done" bioc:stroke="#e62223" bioc:fill="#fde7e7">
+        <dc:Bounds x="1492" y="185" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Resume_di" bpmnElement="Resume" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="613" y="50" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Exclude_di" bpmnElement="Exclude" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="1301" y="252" width="138" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Until_di" bpmnElement="Until" bioc:stroke="#c58a27" bioc:fill="#fff5e0">
+        <dc:Bounds x="1492" y="268" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1457" y="251" width="106" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Notice_di" bpmnElement="Notice" bioc:stroke="#0ca650" bioc:fill="#e5f6ea">
+        <dc:Bounds x="182" y="477" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="140" y="520" width="120" height="50"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Analyze_di" bpmnElement="Analyze" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="262" y="455" width="188" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Need_di" bpmnElement="Need" isMarkerVisible="true" bioc:stroke="#bf891d" bioc:fill="#fef8e6">
+        <dc:Bounds x="503" y="470" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="445" y="425" width="170" height="57"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fix_di" bpmnElement="Fix" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="640" y="455" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Mark_di" bpmnElement="Mark" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="837" y="455" width="136" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Apply_di" bpmnElement="Apply" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="640" y="539" width="140" height="52"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decide_di" bpmnElement="Decide" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="640" y="660" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decision_di" bpmnElement="Decision" isMarkerVisible="true" bioc:stroke="#bf891d" bioc:fill="#fef8e6">
+        <dc:Bounds x="880" y="675" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="878" y="662" width="155" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SetDate_di" bpmnElement="SetDate" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="1045" y="660" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buy_di" bpmnElement="Buy" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="842" y="822" width="126" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Enter_di" bpmnElement="Enter" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="1045" y="822" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Joined_di" bpmnElement="Joined" isMarkerVisible="true" bioc:stroke="#bf891d" bioc:fill="#fef8e6">
+        <dc:Bounds x="1255" y="675" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true" bioc:stroke="#bf891d" bioc:fill="#fef8e6">
+        <dc:Bounds x="1255" y="470" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Send_di" bpmnElement="Send" bioc:stroke="#4169cc" bioc:fill="#edf1fa">
+        <dc:Bounds x="1348" y="455" width="134" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndStaff_di" bpmnElement="EndStaff" bioc:stroke="#e62223" bioc:fill="#fde7e7">
+        <dc:Bounds x="1512" y="477" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Detected_Register_di" bpmnElement="F_Detected_Register" bioc:stroke="#4b5872">
+        <di:waypoint x="138" y="203"/>
+        <di:waypoint x="182" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Register_Notify_di" bpmnElement="F_Register_Notify" bioc:stroke="#4b5872">
+        <di:waypoint x="298" y="203"/>
+        <di:waypoint x="346" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Notify_Wait_di" bpmnElement="F_Notify_Wait" bioc:stroke="#4b5872">
+        <di:waypoint x="472" y="203"/>
+        <di:waypoint x="502" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Verify_Check_di" bpmnElement="F_Verify_Check" bioc:stroke="#4b5872">
+        <di:waypoint x="1073" y="203"/>
+        <di:waypoint x="1125" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Close_Done_di" bpmnElement="F_Close_Done" bioc:stroke="#4b5872">
+        <di:waypoint x="1430" y="203"/>
+        <di:waypoint x="1492" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Notice_Analyze_di" bpmnElement="F_Notice_Analyze" bioc:stroke="#4b5872">
+        <di:waypoint x="218" y="495"/>
+        <di:waypoint x="262" y="495"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Analyze_Need_di" bpmnElement="F_Analyze_Need" bioc:stroke="#4b5872">
+        <di:waypoint x="450" y="495"/>
+        <di:waypoint x="503" y="495"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fix_Mark_di" bpmnElement="F_Fix_Mark" bioc:stroke="#4b5872">
+        <di:waypoint x="780" y="495"/>
+        <di:waypoint x="837" y="495"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Mark_Merge_di" bpmnElement="F_Mark_Merge" bioc:stroke="#4b5872">
+        <di:waypoint x="973" y="495"/>
+        <di:waypoint x="1255" y="495"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Merge_Send_di" bpmnElement="F_Merge_Send" bioc:stroke="#4b5872">
+        <di:waypoint x="1305" y="495"/>
+        <di:waypoint x="1348" y="495"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Send_EndStaff_di" bpmnElement="F_Send_EndStaff" bioc:stroke="#4b5872">
+        <di:waypoint x="1482" y="495"/>
+        <di:waypoint x="1512" y="495"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Decide_Decision_di" bpmnElement="F_Decide_Decision" bioc:stroke="#4b5872">
+        <di:waypoint x="780" y="700"/>
+        <di:waypoint x="880" y="700"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Buy_Enter_di" bpmnElement="F_Buy_Enter" bioc:stroke="#4b5872">
+        <di:waypoint x="968" y="862"/>
+        <di:waypoint x="1045" y="862"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Check_Close_di" bpmnElement="F_Check_Close" bioc:stroke="#4b5872">
+        <di:waypoint x="1175" y="203"/>
+        <di:waypoint x="1310" y="203"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1186" y="205" width="120" height="24"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Check_Resume_di" bpmnElement="F_Check_Resume" bioc:stroke="#4b5872">
+        <di:waypoint x="1150" y="178"/>
+        <di:waypoint x="1150" y="90"/>
+        <di:waypoint x="747" y="90"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="890" y="61" width="122" height="22"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Resume_Notify_di" bpmnElement="F_Resume_Notify" bioc:stroke="#4b5872">
+        <di:waypoint x="613" y="90"/>
+        <di:waypoint x="409" y="90"/>
+        <di:waypoint x="409" y="163"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Check_Exclude_di" bpmnElement="F_Check_Exclude" bioc:stroke="#4b5872">
+        <di:waypoint x="1150" y="228"/>
+        <di:waypoint x="1150" y="286"/>
+        <di:waypoint x="1301" y="286"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1160" y="258" width="128" height="24"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Exclude_Until_di" bpmnElement="F_Exclude_Until" bioc:stroke="#4b5872">
+        <di:waypoint x="1439" y="286"/>
+        <di:waypoint x="1492" y="286"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Until_Verify_di" bpmnElement="F_Until_Verify" bioc:stroke="#4b5872">
+        <di:waypoint x="1510" y="304"/>
+        <di:waypoint x="1510" y="325"/>
+        <di:waypoint x="1000" y="325"/>
+        <di:waypoint x="1000" y="248"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Need_Fix_di" bpmnElement="F_Need_Fix" bioc:stroke="#4b5872">
+        <di:waypoint x="553" y="495"/>
+        <di:waypoint x="640" y="495"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="562" y="471" width="45" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Need_Apply_di" bpmnElement="F_Need_Apply" bioc:stroke="#4b5872">
+        <di:waypoint x="528" y="520"/>
+        <di:waypoint x="528" y="565"/>
+        <di:waypoint x="640" y="565"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="545" y="542" width="36" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Apply_Decide_di" bpmnElement="F_Apply_Decide" bioc:stroke="#4b5872">
+        <di:waypoint x="710" y="591"/>
+        <di:waypoint x="710" y="660"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Decision_Analyze_di" bpmnElement="F_Decision_Analyze" bioc:stroke="#4b5872">
+        <di:waypoint x="905" y="675"/>
+        <di:waypoint x="905" y="637"/>
+        <di:waypoint x="365" y="637"/>
+        <di:waypoint x="365" y="535"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="486" y="611" width="84" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Decision_SetDate_di" bpmnElement="F_Decision_SetDate" bioc:stroke="#4b5872">
+        <di:waypoint x="930" y="700"/>
+        <di:waypoint x="1045" y="700"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="926" y="703" width="115" height="23"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Decision_Buy_di" bpmnElement="F_Decision_Buy" bioc:stroke="#4b5872">
+        <di:waypoint x="905" y="725"/>
+        <di:waypoint x="905" y="822"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="896" y="754" width="72" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_SetDate_Joined_di" bpmnElement="F_SetDate_Joined" bioc:stroke="#4b5872">
+        <di:waypoint x="1195" y="700"/>
+        <di:waypoint x="1255" y="700"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Joined_Merge_di" bpmnElement="F_Joined_Merge" bioc:stroke="#4b5872">
+        <di:waypoint x="1280" y="675"/>
+        <di:waypoint x="1280" y="520"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Enter_Joined_di" bpmnElement="F_Enter_Joined" bioc:stroke="#4b5872">
+        <di:waypoint x="1195" y="862"/>
+        <di:waypoint x="1280" y="862"/>
+        <di:waypoint x="1280" y="725"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Notify_Notice_di" bpmnElement="F_Notify_Notice" bioc:stroke="#4b5872">
+        <di:waypoint x="409" y="243"/>
+        <di:waypoint x="409" y="366"/>
+        <di:waypoint x="200" y="366"/>
+        <di:waypoint x="200" y="477"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="231" y="343" width="152" height="22"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Send_Wait_di" bpmnElement="F_Send_Wait" bioc:stroke="#4b5872">
+        <di:waypoint x="1415" y="455"/>
+        <di:waypoint x="1415" y="379"/>
+        <di:waypoint x="567" y="379"/>
+        <di:waypoint x="567" y="243"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="968" y="354" width="168" height="22"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Wait_Local_di" bpmnElement="F_Wait_Local" bioc:stroke="#4b5872">
+        <di:waypoint x="632" y="203"/>
+        <di:waypoint x="665" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Local_Fresh_di" bpmnElement="F_Local_Fresh" bioc:stroke="#4b5872">
+        <di:waypoint x="715" y="203"/>
+        <di:waypoint x="769" y="203"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="723" y="177" width="38" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fresh_Verify_di" bpmnElement="F_Fresh_Verify" bioc:stroke="#4b5872">
+        <di:waypoint x="895" y="203"/>
+        <di:waypoint x="927" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Local_Verify_di" bpmnElement="F_Local_Verify" bioc:stroke="#4b5872">
+        <di:waypoint x="690" y="228"/>
+        <di:waypoint x="690" y="291"/>
+        <di:waypoint x="958" y="291"/>
+        <di:waypoint x="958" y="248"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="729" y="264" width="50" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

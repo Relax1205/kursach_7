@@ -1,0 +1,40 @@
+@startuml
+' Варианты использования веб-сервиса учёта лицензий ПО.
+' Все участники слева; расширения стоят справа от расширяемого варианта, стрелка «extend» горизонтальная.
+!include _style.puml
+left to right direction
+skinparam packageStyle rectangle
+skinparam nodesep 16
+skinparam ranksep 40
+
+actor "Агент" as Agent
+actor "Системный\nадминистратор" as Admin
+actor "Руководитель\nИТ-службы" as Head
+actor "Специалист\nпо закупкам" as Buyer
+
+rectangle "Веб-сервис учёта лицензий ПО" {
+  usecase "Передать отчёт\nоб установленном ПО" as UC1
+  usecase "Зарегистрировать\nкомпьютер" as UC2
+  usecase "Подтвердить\nраспознавание" as UC3
+  usecase "Добавить продукт\nв реестр" as UC3a
+  usecase "Задать статус\nи минимальную версию" as UC4
+  usecase "Обработать\nсобытие" as UC5
+  usecase "Создать заявку\nна закупку" as UC5a
+  usecase "Запросить\nисключение" as UC5b
+  usecase "Согласовать заявку\nили исключение" as UC7
+  usecase "Получить отчёт\nо лицензионной позиции" as UC8
+  usecase "Внести договор\nи лицензии" as UC9
+}
+
+Agent --> UC1
+Admin --> UC2
+Admin --> UC3
+Admin --> UC4
+Admin --> UC5
+UC3 <.. UC3a : <<extend>>
+UC5 <.. UC5a : <<extend>>
+UC5 <.. UC5b : <<extend>>
+Head --> UC7
+Head --> UC8
+Buyer --> UC9
+@enduml

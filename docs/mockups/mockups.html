@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Макеты экранов: учёт лицензий ПО</title>
+<!-- Макеты экранов веб-сервиса; данные взяты из примера (приложение Б).
+     Палитра по цветовому кругу Иттена: основа — светлый жёлто-оранжевый (беж) и его расщеплённые
+     дополнения — приглушённые сине-голубой и сине-фиолетовый; тёплые акценты — терракота и охра,
+     спокойный — шалфей (жёлто-зелёный). Все цвета пастельные, без теней и градиентов. -->
+<style>
+  :root {
+    --bg: #f6f0e6; --panel: #fffcf7; --line: #e3d7c5; --head: #efe5d6;
+    --ink: #3d352c; --muted: #8a7c6a;
+    --blue: #6f8faa; --blue-bg: #e3ebf2;       /* дополнительный к бежевому: действия, ссылки */
+    --terra: #b8654a; --terra-bg: #f6e1d8;     /* несоответствие, дефицит */
+    --ochre: #b08a2e; --ochre-bg: #f5ebcf;     /* предупреждение */
+    --sage: #6f8f63; --sage-bg: #e4ecdc;       /* в норме */
+    --plum: #86708f; --plum-bg: #ece4ee;       /* запрещённое */
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 Arial, sans-serif; color: var(--ink); background: #fff; }
+  .screen { width: 680px; background: var(--bg); border: 1px solid var(--line); }
+  .top { display: flex; align-items: center; gap: 16px; padding: 9px 14px; background: var(--head);
+         border-bottom: 1px solid var(--line); }
+  .top b { font-size: 14px; margin-right: 6px; }
+  .top a { color: var(--muted); text-decoration: none; padding-bottom: 2px; }
+  .top a.on { color: var(--ink); border-bottom: 2px solid var(--blue); }
+  .top .who { margin-left: auto; color: var(--muted); font-size: 12px; }
+  main { padding: 12px 14px 14px; }
+  h1 { font-size: 16px; margin: 0 0 10px; font-weight: bold; }
+  h1 small { font-weight: normal; color: var(--muted); font-size: 12px; margin-left: 6px; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  .box + .box { margin-top: 10px; }
+  .box h2 { font-size: 13px; margin: 0; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  .pad { padding: 8px 10px; }
+  .bar { display: flex; gap: 6px; margin-bottom: 8px; }
+  .f { border: 1px solid var(--line); background: var(--panel); border-radius: 4px; padding: 3px 8px; color: var(--ink); }
+  .f.wide { flex: 1; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: bold; font-size: 12px; color: var(--muted); padding: 5px 8px;
+       border-bottom: 1px solid var(--line); }
+  td { padding: 5px 8px; border-bottom: 1px solid #efe6d8; }
+  tr:last-child td { border-bottom: 0; }
+  tr.sel td { background: var(--blue-bg); }
+  .t { display: inline-block; white-space: nowrap; padding: 0 6px; border-radius: 3px; font-size: 12px; color: var(--c); background: var(--b); }
+  .o1, .o4 { --c: var(--ochre); --b: var(--ochre-bg); }
+  .o2 { --c: var(--terra); --b: var(--terra-bg); }
+  .o3 { --c: var(--plum); --b: var(--plum-bg); }
+  .o5 { --c: var(--muted); --b: var(--head); }
+  .ok { --c: var(--sage); --b: var(--sage-bg); }
+  .btn { display: inline-block; border: 1px solid var(--line); background: var(--panel); border-radius: 4px;
+         padding: 3px 10px; white-space: nowrap; }
+  .btn.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+  #alerts td { padding: 5px 6px; white-space: nowrap; font-size: 12px; }
+  button.btn { font: inherit; }
+  .btn:disabled { background: #edeae4; border-color: #ded8ce; color: #827e76; cursor: not-allowed; }
+  .row { display: flex; gap: 6px; align-items: center; }
+  .muted { color: var(--muted); }
+  .note { margin-top: 7px; padding: 5px 8px; border-left: 3px solid var(--c); background: var(--b); }
+  .grid { display: grid; grid-template-columns: 110px 1fr 110px 1fr; gap: 5px 8px; align-items: center; }
+  .two { display: grid; grid-template-columns: 3fr 2fr; gap: 10px; margin-top: 10px; }
+  .line { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #efe6d8; }
+  .line:last-child { border-bottom: 0; }
+</style>
+</head>
+<body>
+
+<section class="screen" id="alerts">
+  <div class="top"><b>Учёт лицензий ПО</b><a class="on">События</a><a>Распознавание</a><a>Реестр</a><a>Лицензии</a><a>Отчёты</a>
+    <span class="who">администратор</span></div>
+  <main>
+    <h1>События<small>показано 6 из 10 открытых</small></h1>
+    <div class="bar"><span class="f">Все виды ▾</span><span class="f">Открытые ▾</span><span class="f">Мои компьютеры ▾</span>
+      <span class="f wide">Поиск по компьютеру или продукту</span></div>
+    <div class="box">
+      <table>
+        <tr><th>№</th><th>Вид</th><th>Компьютер</th><th>Продукт</th><th>Причина</th><th>Состояние</th></tr>
+        <tr><td>6</td><td><span class="t o2">лицензия</span></td><td>К-104</td><td>КОМПАС-3D</td><td>занято 3 из 3 мест</td><td>в работе</td></tr>
+        <tr class="sel"><td>5</td><td><span class="t o1">версия</span></td><td>К-106</td><td>7-Zip</td><td>23.01 &lt; 24.08</td><td>новое</td></tr>
+        <tr><td>9</td><td><span class="t o1">версия</span></td><td>К-102</td><td>Mozilla Firefox</td><td>115.18.0 &lt; 128.0</td><td>ожидает проверки</td></tr>
+        <tr><td>10</td><td><span class="t o3">запрещён</span></td><td>К-105</td><td>КОМПАС-3D Home</td><td>статус «запрещён»</td><td>новое</td></tr>
+        <tr><td>7</td><td><span class="t o4">срок</span></td><td>все</td><td>Kaspersky</td><td>осталось 19 дн.</td><td>новое</td></tr>
+        <tr><td>8</td><td><span class="t o5">связь</span></td><td>АДМ-01</td><td></td><td>отчёт от 22.11.2026</td><td>новое</td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h2>Событие № 5: 7-Zip на К-106, кабинет 214</h2>
+      <div class="pad">
+        Установлена версия 23.01, минимальная допустимая версия 24.08.
+        <div class="note" style="--c: var(--ochre); --b: var(--ochre-bg)">Сначала возьмите событие в работу. Обновите программу и отметьте выполнение. Сервис проверит версию по следующему отчёту агента.</div>
+        <div class="row" style="margin-top:8px"><button class="btn main">Взять в работу</button><button class="btn" disabled>Отметить «выполнено»</button>
+          <button class="btn" disabled>Создать заявку</button><button class="btn" disabled>Запросить исключение</button></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<section class="screen" id="recognition">
+  <div class="top"><b>Учёт лицензий ПО</b><a>События</a><a class="on">Распознавание</a><a>Реестр</a><a>Лицензии</a><a>Отчёты</a>
+    <span class="who">администратор</span></div>
+  <main>
+    <h1>Очередь распознавания<small>3 названия на 5 компьютерах</small></h1>
+    <div class="box">
+      <table>
+        <tr><th>Название из отчёта</th><th>Компьютеры</th><th>Похожий продукт</th><th></th></tr>
+        <tr><td>Mozilla Firefox ESR (x64 ru)<br><span class="muted">Mozilla, 115.18.0</span></td><td>К-102</td>
+          <td>Mozilla Firefox, сходство 0,67</td><td><span class="btn main">Подтвердить</span></td></tr>
+        <tr class="sel"><td>КОМПАС-3D v24 Home<br><span class="muted">АСКОН, 24.0.0</span></td><td>К-105</td>
+          <td>КОМПАС-3D, сходство 0,67</td><td><span class="btn">Новый продукт</span></td></tr>
+        <tr><td>Notepad++ (64-bit x64)<br><span class="muted">Notepad++ Team</span></td><td>АДМ-01, К-104, К-106</td>
+          <td class="muted">не найден</td><td><span class="btn">Новый продукт</span></td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h2>Новый продукт для «КОМПАС-3D v24 Home»</h2>
+      <div class="pad">
+        <div class="grid">
+          <span class="muted">Название</span><span class="f">КОМПАС-3D Home</span>
+          <span class="muted">Производитель</span><span class="f">АСКОН ▾</span>
+          <span class="muted">Лицензирование</span><span class="f">свободное ▾</span>
+          <span class="muted">Статус</span><span class="f">запрещён ▾</span>
+          <span class="muted">Мин. версия</span><span class="f muted">не задана</span><span></span><span></span>
+        </div>
+        <div class="note" style="--c: var(--plum); --b: var(--plum-bg)">Домашняя версия разрешена только для
+          некоммерческого использования, поэтому заводится отдельным продуктом.</div>
+        <div class="row" style="margin-top:8px; justify-content:flex-end"><span class="btn">Отмена</span>
+          <span class="btn main">Сохранить и подтвердить</span></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<section class="screen" id="position">
+  <div class="top"><b>Учёт лицензий ПО</b><a>События</a><a>Реестр</a><a>Лицензии</a><a class="on">Отчёты</a>
+    <span class="who">руководитель ИТ-службы</span></div>
+  <main>
+    <div class="row" style="justify-content:space-between; margin-bottom:10px"><h1 style="margin:0">Лицензионная позиция<small>на 01.12.2026</small></h1>
+      <span class="btn">Выгрузить в XLSX</span></div>
+    <div class="box">
+      <table>
+        <tr><th>Продукт</th><th>Лицензия</th><th>Действует до</th><th>Установок</th><th>Мест</th><th>Итог</th></tr>
+        <tr><td>КОМПАС-3D</td><td>№ 12/2024, на компьютер</td><td>бессрочно</td><td>4</td><td>3</td><td><span class="t o2">не хватает 1</span></td></tr>
+        <tr><td>Microsoft Office 2019</td><td>№ 3/2019, на компьютер</td><td>бессрочно</td><td>2</td><td>2</td><td><span class="t ok">в норме</span></td></tr>
+        <tr><td>1С:Предприятие 8</td><td>№ 7/2023, на компьютер</td><td>бессрочно</td><td>1</td><td>1</td><td><span class="t ok">в норме</span></td></tr>
+        <tr><td>Kaspersky Endpoint</td><td>№ 41/2025, на организацию</td><td>20.12.2026</td><td>8</td><td>все</td><td><span class="t o4">истекает</span></td></tr>
+      </table>
+    </div>
+    <div class="two">
+      <div class="box">
+        <h2>Заявки на согласование</h2>
+        <div class="line"><span>Закупка КОМПАС-3D<br><span class="muted">1 место для К-104</span></span>
+          <span class="row"><span class="btn main">Согласовать</span><span class="btn">Отказать</span></span></div>
+        <div class="line"><span>Исключение LibreOffice<br><span class="muted">К-103 до 31.01.2027</span></span>
+          <span class="row"><span class="btn main">Согласовать</span><span class="btn">Отказать</span></span></div>
+      </div>
+      <div class="box">
+        <h2>Ближайшие сроки</h2>
+        <div class="line"><span>Kaspersky</span><span class="t o4">20.12.2026</span></div>
+        <div class="line"><span>LibreOffice, К-103</span><span class="t o5">31.01.2027</span></div>
+      </div>
+    </div>
+  </main>
+</section>
+</body>
+</html>

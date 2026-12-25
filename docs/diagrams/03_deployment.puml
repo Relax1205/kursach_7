@@ -1,0 +1,33 @@
+@startuml
+' Размещение частей сервиса в сети организации
+!include _style.puml
+skinparam linetype polyline
+skinparam nodesep 30
+skinparam ranksep 44
+
+node "Компьютер сотрудника\nWindows 10/11 или Linux" as pc {
+  artifact "Агент PowerShell / Bash\nзапуск: планировщик ОС" as agent
+}
+node "Рабочее место\nИТ-службы" as ws {
+  component "Браузер" as browser
+}
+
+node "Выделенная виртуальная машина\nUbuntu Server 24.04, Docker Compose" as srv {
+  node "web\nnginx:1.27-alpine" as web
+  node "app\npython:3.12-slim\nGunicorn, 2 процесса" as app
+  node "db\npostgres:16-alpine" as db
+  node "scheduler\nтот же образ, cron" as sched
+  storage "том\npgdata" as vol
+  storage "том\nbackup" as bak
+}
+node "Почтовый сервер" as mail
+
+agent -down-> web : HTTPS :443
+browser -down-> web : HTTPS :443
+web -down-> app : HTTP :8000
+app -down-> db : SQL :5432
+sched -left-> db : SQL :5432
+db -down-> vol
+db -down-> bak : pg_dump
+sched -down-> mail : SMTP :587
+@enduml

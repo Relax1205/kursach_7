@@ -1,0 +1,1173 @@
+{
+ "day1": "2026-12-01",
+ "day2": "2026-12-02",
+ "steps": [],
+ "reports_day1": [
+  {
+   "computer": "АДМ-01",
+   "items": 5,
+   "added": 5,
+   "changed": 0,
+   "removed": 0,
+   "auto": 4,
+   "pending": 1
+  },
+  {
+   "computer": "К-101",
+   "items": 5,
+   "added": 5,
+   "changed": 0,
+   "removed": 0,
+   "auto": 5,
+   "pending": 0
+  },
+  {
+   "computer": "К-102",
+   "items": 5,
+   "added": 5,
+   "changed": 0,
+   "removed": 0,
+   "auto": 4,
+   "pending": 1
+  },
+  {
+   "computer": "К-103",
+   "items": 6,
+   "added": 6,
+   "changed": 0,
+   "removed": 0,
+   "auto": 6,
+   "pending": 0
+  },
+  {
+   "computer": "К-104",
+   "items": 6,
+   "added": 6,
+   "changed": 0,
+   "removed": 0,
+   "auto": 5,
+   "pending": 1
+  },
+  {
+   "computer": "К-105",
+   "items": 5,
+   "added": 5,
+   "changed": 0,
+   "removed": 0,
+   "auto": 4,
+   "pending": 1
+  },
+  {
+   "computer": "К-106",
+   "items": 5,
+   "added": 5,
+   "changed": 0,
+   "removed": 0,
+   "auto": 4,
+   "pending": 1
+  },
+  {
+   "computer": "БУХ-01",
+   "items": 5,
+   "added": 5,
+   "changed": 0,
+   "removed": 0,
+   "auto": 5,
+   "pending": 0
+  }
+ ],
+ "queue_day1": [
+  {
+   "raw_name": "Notepad++ (64-bit x64)",
+   "publisher": "Notepad++ Team",
+   "computers": [
+    "АДМ-01",
+    "К-104",
+    "К-106"
+   ],
+   "candidates": []
+  },
+  {
+   "raw_name": "Mozilla Firefox ESR (x64 ru)",
+   "publisher": "Mozilla",
+   "computers": [
+    "К-102"
+   ],
+   "candidates": [
+    [
+     "Mozilla Firefox",
+     0.67
+    ]
+   ]
+  },
+  {
+   "raw_name": "КОМПАС-3D v24 Home",
+   "publisher": "АСКОН",
+   "computers": [
+    "К-105"
+   ],
+   "candidates": [
+    [
+     "КОМПАС-3D",
+     0.67
+    ]
+   ]
+  }
+ ],
+ "events_day1": [
+  {
+   "id": 1,
+   "kind": "outdated",
+   "computer": "К-101",
+   "product": "7-Zip",
+   "detail": "23.01 < 24.08",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 2,
+   "kind": "outdated",
+   "computer": "К-103",
+   "product": "7-Zip",
+   "detail": "23.01 < 24.08",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "outdated",
+   "computer": "К-103",
+   "product": "LibreOffice",
+   "detail": "7.6.7 < 24.2",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 4,
+   "kind": "forbidden",
+   "computer": "К-103",
+   "product": "uTorrent",
+   "detail": "запрещённый продукт",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 5,
+   "kind": "outdated",
+   "computer": "К-106",
+   "product": "7-Zip",
+   "detail": "23.01 < 24.08",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 6,
+   "kind": "unlicensed",
+   "computer": "К-104",
+   "product": "КОМПАС-3D",
+   "detail": "нет свободного места лицензии",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 7,
+   "kind": "expiring",
+   "computer": null,
+   "product": "Kaspersky Endpoint Security для Windows",
+   "detail": "осталось 19 дн.",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 8,
+   "kind": "silent",
+   "computer": "АДМ-01",
+   "product": null,
+   "detail": "последний отчёт 22.11.2026",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  }
+ ],
+ "events_after_actions": [
+  {
+   "id": 1,
+   "kind": "outdated",
+   "computer": "К-101",
+   "product": "7-Zip",
+   "detail": "23.01 < 24.08",
+   "status": "awaiting_check",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "awaiting_check",
+     "администратор"
+    ]
+   ]
+  },
+  {
+   "id": 2,
+   "kind": "outdated",
+   "computer": "К-103",
+   "product": "7-Zip",
+   "detail": "23.01 < 24.08",
+   "status": "awaiting_check",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "awaiting_check",
+     "администратор"
+    ]
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "outdated",
+   "computer": "К-103",
+   "product": "LibreOffice",
+   "detail": "7.6.7 < 24.2",
+   "status": "exception",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "exception",
+     "руководитель ИТ-службы"
+    ]
+   ]
+  },
+  {
+   "id": 4,
+   "kind": "forbidden",
+   "computer": "К-103",
+   "product": "uTorrent",
+   "detail": "запрещённый продукт",
+   "status": "awaiting_check",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "awaiting_check",
+     "администратор"
+    ]
+   ]
+  },
+  {
+   "id": 5,
+   "kind": "outdated",
+   "computer": "К-106",
+   "product": "7-Zip",
+   "detail": "23.01 < 24.08",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 6,
+   "kind": "unlicensed",
+   "computer": "К-104",
+   "product": "КОМПАС-3D",
+   "detail": "нет свободного места лицензии",
+   "status": "in_work",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ]
+   ]
+  },
+  {
+   "id": 7,
+   "kind": "expiring",
+   "computer": null,
+   "product": "Kaspersky Endpoint Security для Windows",
+   "detail": "осталось 19 дн.",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 8,
+   "kind": "silent",
+   "computer": "АДМ-01",
+   "product": null,
+   "detail": "последний отчёт 22.11.2026",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 9,
+   "kind": "outdated",
+   "computer": "К-102",
+   "product": "Mozilla Firefox",
+   "detail": "115.18.0 < 128.0",
+   "status": "awaiting_check",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "awaiting_check",
+     "администратор"
+    ]
+   ]
+  },
+  {
+   "id": 10,
+   "kind": "forbidden",
+   "computer": "К-105",
+   "product": "КОМПАС-3D Home",
+   "detail": "запрещённый продукт",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  }
+ ],
+ "events_after_licenses": [
+  {
+   "id": 1,
+   "kind": "outdated",
+   "computer": "К-101",
+   "product": "7-Zip",
+   "detail": "23.01 < 24.08",
+   "status": "awaiting_check",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "awaiting_check",
+     "администратор"
+    ]
+   ]
+  },
+  {
+   "id": 2,
+   "kind": "outdated",
+   "computer": "К-103",
+   "product": "7-Zip",
+   "detail": "23.01 < 24.08",
+   "status": "awaiting_check",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "awaiting_check",
+     "администратор"
+    ]
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "outdated",
+   "computer": "К-103",
+   "product": "LibreOffice",
+   "detail": "7.6.7 < 24.2",
+   "status": "exception",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "exception",
+     "руководитель ИТ-службы"
+    ]
+   ]
+  },
+  {
+   "id": 4,
+   "kind": "forbidden",
+   "computer": "К-103",
+   "product": "uTorrent",
+   "detail": "запрещённый продукт",
+   "status": "awaiting_check",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "awaiting_check",
+     "администратор"
+    ]
+   ]
+  },
+  {
+   "id": 5,
+   "kind": "outdated",
+   "computer": "К-106",
+   "product": "7-Zip",
+   "detail": "23.01 < 24.08",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 6,
+   "kind": "unlicensed",
+   "computer": "К-104",
+   "product": "КОМПАС-3D",
+   "detail": "нет свободного места лицензии",
+   "status": "closed",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-02",
+     "closed",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 7,
+   "kind": "expiring",
+   "computer": null,
+   "product": "Kaspersky Endpoint Security для Windows",
+   "detail": "осталось 19 дн.",
+   "status": "closed",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-02",
+     "closed",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 8,
+   "kind": "silent",
+   "computer": "АДМ-01",
+   "product": null,
+   "detail": "последний отчёт 22.11.2026",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 9,
+   "kind": "outdated",
+   "computer": "К-102",
+   "product": "Mozilla Firefox",
+   "detail": "115.18.0 < 128.0",
+   "status": "awaiting_check",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "awaiting_check",
+     "администратор"
+    ]
+   ]
+  },
+  {
+   "id": 10,
+   "kind": "forbidden",
+   "computer": "К-105",
+   "product": "КОМПАС-3D Home",
+   "detail": "запрещённый продукт",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  }
+ ],
+ "reports_day2": [
+  {
+   "computer": "К-101",
+   "items": 5,
+   "added": 1,
+   "changed": 0,
+   "removed": 1,
+   "auto": 5,
+   "pending": 0
+  },
+  {
+   "computer": "К-102",
+   "items": 5,
+   "added": 0,
+   "changed": 0,
+   "removed": 0,
+   "auto": 5,
+   "pending": 0
+  },
+  {
+   "computer": "К-103",
+   "items": 5,
+   "added": 1,
+   "changed": 0,
+   "removed": 2,
+   "auto": 5,
+   "pending": 0
+  },
+  {
+   "computer": "К-104",
+   "items": 6,
+   "added": 0,
+   "changed": 0,
+   "removed": 0,
+   "auto": 6,
+   "pending": 0
+  },
+  {
+   "computer": "К-105",
+   "items": 5,
+   "added": 0,
+   "changed": 0,
+   "removed": 0,
+   "auto": 5,
+   "pending": 0
+  },
+  {
+   "computer": "К-106",
+   "items": 5,
+   "added": 0,
+   "changed": 0,
+   "removed": 0,
+   "auto": 5,
+   "pending": 0
+  },
+  {
+   "computer": "БУХ-01",
+   "items": 5,
+   "added": 0,
+   "changed": 0,
+   "removed": 0,
+   "auto": 5,
+   "pending": 0
+  }
+ ],
+ "events_day2": [
+  {
+   "id": 1,
+   "kind": "outdated",
+   "computer": "К-101",
+   "product": "7-Zip",
+   "detail": "23.01 < 24.08",
+   "status": "closed",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "awaiting_check",
+     "администратор"
+    ],
+    [
+     "2026-12-02",
+     "closed",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 2,
+   "kind": "outdated",
+   "computer": "К-103",
+   "product": "7-Zip",
+   "detail": "23.01 < 24.08",
+   "status": "closed",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "awaiting_check",
+     "администратор"
+    ],
+    [
+     "2026-12-02",
+     "closed",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "outdated",
+   "computer": "К-103",
+   "product": "LibreOffice",
+   "detail": "7.6.7 < 24.2",
+   "status": "exception",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "exception",
+     "руководитель ИТ-службы"
+    ]
+   ]
+  },
+  {
+   "id": 4,
+   "kind": "forbidden",
+   "computer": "К-103",
+   "product": "uTorrent",
+   "detail": "запрещённый продукт",
+   "status": "closed",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "awaiting_check",
+     "администратор"
+    ],
+    [
+     "2026-12-02",
+     "closed",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 5,
+   "kind": "outdated",
+   "computer": "К-106",
+   "product": "7-Zip",
+   "detail": "23.01 < 24.08",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 6,
+   "kind": "unlicensed",
+   "computer": "К-104",
+   "product": "КОМПАС-3D",
+   "detail": "нет свободного места лицензии",
+   "status": "closed",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-02",
+     "closed",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 7,
+   "kind": "expiring",
+   "computer": null,
+   "product": "Kaspersky Endpoint Security для Windows",
+   "detail": "осталось 19 дн.",
+   "status": "closed",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-02",
+     "closed",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 8,
+   "kind": "silent",
+   "computer": "АДМ-01",
+   "product": null,
+   "detail": "последний отчёт 22.11.2026",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 9,
+   "kind": "outdated",
+   "computer": "К-102",
+   "product": "Mozilla Firefox",
+   "detail": "115.18.0 < 128.0",
+   "status": "in_work",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ],
+    [
+     "2026-12-01",
+     "in_work",
+     "администратор"
+    ],
+    [
+     "2026-12-01",
+     "awaiting_check",
+     "администратор"
+    ],
+    [
+     "2026-12-02",
+     "in_work",
+     "сервис"
+    ]
+   ]
+  },
+  {
+   "id": 10,
+   "kind": "forbidden",
+   "computer": "К-105",
+   "product": "КОМПАС-3D Home",
+   "detail": "запрещённый продукт",
+   "status": "new",
+   "history": [
+    [
+     "2026-12-01",
+     "new",
+     "сервис"
+    ]
+   ]
+  }
+ ],
+ "assignments": {
+  "КОМПАС-3D": {
+   "К-101": 1,
+   "К-102": 1,
+   "К-103": 1,
+   "К-104": 5
+  },
+  "Microsoft Office профессиональный плюс 2019": {
+   "АДМ-01": 2,
+   "БУХ-01": 2
+  },
+  "Kaspersky Endpoint Security для Windows": {},
+  "1С:Предприятие 8": {
+   "БУХ-01": 3
+  }
+ },
+ "products": [
+  {
+   "id": 1,
+   "name": "7-Zip",
+   "vendor": "Igor Pavlov",
+   "model": "free",
+   "status": "allowed",
+   "min_version": "24.08"
+  },
+  {
+   "id": 2,
+   "name": "Mozilla Firefox",
+   "vendor": "Mozilla",
+   "model": "free",
+   "status": "allowed",
+   "min_version": "128.0"
+  },
+  {
+   "id": 3,
+   "name": "LibreOffice",
+   "vendor": "The Document Foundation",
+   "model": "free",
+   "status": "allowed",
+   "min_version": "24.2"
+  },
+  {
+   "id": 4,
+   "name": "КОМПАС-3D",
+   "vendor": "АСКОН",
+   "model": "device",
+   "status": "allowed",
+   "min_version": null
+  },
+  {
+   "id": 5,
+   "name": "Microsoft Office профессиональный плюс 2019",
+   "vendor": "Microsoft",
+   "model": "device",
+   "status": "allowed",
+   "min_version": null
+  },
+  {
+   "id": 6,
+   "name": "Kaspersky Endpoint Security для Windows",
+   "vendor": "Лаборатория Касперского",
+   "model": "device",
+   "status": "allowed",
+   "min_version": null
+  },
+  {
+   "id": 7,
+   "name": "uTorrent",
+   "vendor": "BitTorrent",
+   "model": "free",
+   "status": "forbidden",
+   "min_version": null
+  },
+  {
+   "id": 8,
+   "name": "1С:Предприятие 8",
+   "vendor": "1С",
+   "model": "device",
+   "status": "allowed",
+   "min_version": null
+  },
+  {
+   "id": 9,
+   "name": "КОМПАС-3D Home",
+   "vendor": "АСКОН",
+   "model": "free",
+   "status": "forbidden",
+   "min_version": null
+  },
+  {
+   "id": 10,
+   "name": "Notepad++",
+   "vendor": "Notepad++ Team",
+   "model": "free",
+   "status": "allowed",
+   "min_version": null
+  }
+ ],
+ "licenses": [
+  {
+   "id": 1,
+   "product": "КОМПАС-3D",
+   "kind": "device",
+   "seats": 3,
+   "until": null,
+   "contract": "№ 12/2024"
+  },
+  {
+   "id": 2,
+   "product": "Microsoft Office профессиональный плюс 2019",
+   "kind": "device",
+   "seats": 2,
+   "until": null,
+   "contract": "№ 3/2019"
+  },
+  {
+   "id": 3,
+   "product": "1С:Предприятие 8",
+   "kind": "device",
+   "seats": 1,
+   "until": null,
+   "contract": "№ 7/2023"
+  },
+  {
+   "id": 4,
+   "product": "Kaspersky Endpoint Security для Windows",
+   "kind": "corporate",
+   "seats": null,
+   "until": "2026-12-20",
+   "contract": "№ 41/2025"
+  },
+  {
+   "id": 5,
+   "product": "КОМПАС-3D",
+   "kind": "device",
+   "seats": 1,
+   "until": null,
+   "contract": "№ 58/2026"
+  },
+  {
+   "id": 6,
+   "product": "Kaspersky Endpoint Security для Windows",
+   "kind": "corporate",
+   "seats": null,
+   "until": "2027-12-20",
+   "contract": "№ 59/2026"
+  }
+ ],
+ "inputs_day1": {
+  "АДМ-01": [
+   "7-Zip 24.08 (x64) | 24.08",
+   "Mozilla Firefox (x64 ru) | 133.0",
+   "Microsoft Office профессиональный плюс 2019 | 16.0.10417",
+   "Kaspersky Endpoint Security для Windows | 12.6.0",
+   "Notepad++ (64-bit x64) | 8.7.1"
+  ],
+  "К-101": [
+   "7-Zip 23.01 (x64) | 23.01",
+   "Mozilla Firefox (x64 ru) | 128.5.0",
+   "LibreOffice 24.2.7 | 24.2.7",
+   "КОМПАС-3D v23 | 23.0.1",
+   "Kaspersky Endpoint Security для Windows | 12.6.0"
+  ],
+  "К-102": [
+   "7-Zip 24.08 (x64) | 24.08",
+   "Mozilla Firefox ESR (x64 ru) | 115.18.0",
+   "LibreOffice 24.8.3 | 24.8.3",
+   "КОМПАС-3D v23 | 23.0.1",
+   "Kaspersky Endpoint Security для Windows | 12.6.0"
+  ],
+  "К-103": [
+   "7-Zip 23.01 (x64) | 23.01",
+   "Mozilla Firefox (x64 ru) | 133.0",
+   "LibreOffice 7.6.7 | 7.6.7",
+   "КОМПАС-3D v23 | 23.0.1",
+   "Kaspersky Endpoint Security для Windows | 12.6.0",
+   "uTorrent | 3.6.0"
+  ],
+  "К-104": [
+   "7-Zip 24.08 (x64) | 24.08",
+   "Mozilla Firefox (x64 ru) | 133.0",
+   "LibreOffice 24.8.3 | 24.8.3",
+   "КОМПАС-3D v23 | 23.0.1",
+   "Kaspersky Endpoint Security для Windows | 12.6.0",
+   "Notepad++ (64-bit x64) | 8.7.1"
+  ],
+  "К-105": [
+   "7-Zip 24.08 (x64) | 24.08",
+   "Mozilla Firefox (x64 ru) | 128.5.0",
+   "LibreOffice 24.8.3 | 24.8.3",
+   "КОМПАС-3D v24 Home | 24.0.0",
+   "Kaspersky Endpoint Security для Windows | 12.6.0"
+  ],
+  "К-106": [
+   "7-Zip 23.01 (x64) | 23.01",
+   "Mozilla Firefox (x64 ru) | 133.0",
+   "LibreOffice 24.8.3 | 24.8.3",
+   "Kaspersky Endpoint Security для Windows | 12.6.0",
+   "Notepad++ (64-bit x64) | 8.6.9"
+  ],
+  "БУХ-01": [
+   "7-Zip 24.08 (x64) | 24.08",
+   "Mozilla Firefox (x64 ru) | 133.0",
+   "Microsoft Office профессиональный плюс 2019 | 16.0.10417",
+   "1С:Предприятие 8 (8.3.25.1374) | 8.3.25.1374",
+   "Kaspersky Endpoint Security для Windows | 12.6.0"
+  ]
+ }
+}

@@ -1,1 +1,25 @@
-.venv
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Java, Graphviz и PlantUML для сборки схем: скачиваются локально, в репозиторий не входят
+/tools/
+
+# Node.js-зависимости и промежуточные файлы сборки схем и отчёта
+docs/node_modules/
+docs/diagrams/out/
+docs/report/build/
+
+# личная подпись: исходный снимок не публикуется
+image.png
+
+# дипломный проект хранится отдельно
+Диплом/
+
+# временные файлы Word, LibreOffice и системы
+~$*
+.~lock.*
+*.tmp
+Thumbs.db
+desktop.ini

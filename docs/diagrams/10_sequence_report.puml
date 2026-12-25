@@ -1,0 +1,22 @@
+@startuml
+!include _style.puml
+hide footbox
+participant "Агент на компьютере" as Agent
+participant "Веб-сервис" as App
+Agent -> App : POST /api/agent/report\nКлюч в X-Agent-Key, отчёт в JSON
+alt отчёт принят
+  App --> Agent : HTTP 200 и число изменений
+else ключ неизвестен
+  App --> Agent : HTTP 401
+  Agent -> Agent : Зафиксировать ошибку доступа
+else сервис недоступен
+  ... Истекло время ожидания ответа ...
+  Agent -> Agent : Сохранить отчёт до следующего запуска
+  ... Следующий запуск агента ...
+  Agent -> App : Повторно отправить сохранённый отчёт
+  opt получено подтверждение
+    App --> Agent : HTTP 200 и число изменений
+    Agent -> Agent : Удалить отправленную копию
+  end
+end
+@enduml

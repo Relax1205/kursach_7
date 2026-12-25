@@ -1,0 +1,47 @@
+@startuml
+' Контекст системы C4 (уровень 1): кто и какие внешние системы взаимодействуют с веб-сервисом.
+' Оформление совпадает с диаграммой контейнеров 02_c4_containers.puml.
+!include <C4/C4_Context>
+!include _style.puml
+skinparam linetype polyline
+skinparam nodesep 70
+skinparam ranksep 90
+LAYOUT_TOP_DOWN()
+HIDE_STEREOTYPE()
+SHOW_PERSON_OUTLINE()
+<style>
+rectangle {
+  HorizontalAlignment left
+}
+</style>
+UpdateElementStyle("person", $bgColor="#EDEDED", $fontColor="#000000", $borderColor="#000000")
+UpdateElementStyle("system", $bgColor="#FFFFFF", $fontColor="#000000", $borderColor="#000000")
+UpdateElementStyle("external_system", $bgColor="#EDEDED", $fontColor="#000000", $borderColor="#000000")
+UpdateRelStyle($textColor="#000000", $lineColor="#000000")
+
+Person(buyer, "Специалист по закупкам", "Заключает договоры на ПО")
+Person(head, "Руководитель ИТ-службы", "Согласует закупки и исключения")
+Person(admin, "Системный администратор", "Отвечает за компьютеры подразделения")
+Person(worker, "Сотрудник", "Пользуется установленным ПО")
+
+System(sys, "Веб-сервис учёта лицензий ПО", "Собирает сведения об установках, сверяет их с лицензиями и реестром, ведёт события")
+System_Ext(pc, "ПК сотрудника", "Windows или Linux, агент сервиса")
+System_Ext(mail, "Почтовый сервер", "Почта организации")
+
+Lay_R(buyer, head)
+Lay_R(head, worker)
+Lay_D(buyer, sys)
+Lay_D(worker, pc)
+Lay_R(sys, pc)
+Lay_D(sys, mail)
+Lay_R(mail, admin)
+
+Rel_D(buyer, sys, "Вносит договоры и лицензии", "HTTPS")
+Rel_D(head, sys, "Согласует заявки, получает отчёт о позиции", "HTTPS")
+Rel_D(worker, pc, "Работает с программами")
+Rel_L(pc, sys, "Отчёт агента раз в сутки", "HTTPS, JSON")
+Rel_U(admin, sys, "Ведёт реестр, разбирает события", "HTTPS")
+Rel_U(admin, pc, "Обновляет и удаляет программы")
+Rel_D(sys, mail, "Письма о событиях", "SMTP")
+Rel_R(mail, admin, "Доставляет письма")
+@enduml
